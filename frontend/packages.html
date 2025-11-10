@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Packages - ExploreEase</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Travel Packages</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="packages.html">Packages</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <section class="filter-section">
+    <label for="priceRange">Filter by Price: </label>
+    <select id="priceRange" onchange="filterPackages()">
+      <option value="all">All</option>
+      <option value="low">Below ₹30,000</option>
+      <option value="mid">₹30,000 - ₹80,000</option>
+      <option value="high">Above ₹80,000</option>
+    </select>
+  </section>
+
+  <section id="packages-container"></section>
+
+ 
+  <div id="detailsModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <img id="detailsImg" src="" alt="">
+      <h2 id="detailsName"></h2>
+      <p id="detailsDesc"></p>
+      <p><strong>Duration:</strong> <span id="detailsDuration"></span></p>
+      <p><strong>Activities:</strong> <span id="detailsActivities"></span></p>
+      <p><strong>Rating:</strong> ⭐ <span id="detailsRating"></span>/5</p>
+      <p><strong>Price:</strong> ₹<span id="detailsPrice"></span></p>
+
+      <h3>Booking Details</h3>
+      <form id="bookingForm">
+        <input type="text" id="bookName" placeholder="Full Name" required>
+        <input type="email" id="bookEmail" placeholder="Email" required>
+        <input type="date" id="bookDate" required>
+        <input type="number" id="bookPeople" placeholder="No. of Travelers" min="1" required>
+        <button type="button" id="bookBtn" disabled onclick="confirmBooking()">Book Package</button>
+      </form>
+      <p id="bookMsg"></p>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

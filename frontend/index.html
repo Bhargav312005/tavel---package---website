@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExploreEase - Travel Packages</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>ExploreEase</h1>
+  <nav>
+    <a href="index.html">Home</a>
+
+    <a href="login.html" id="loginLink">Login</a>
+    <a href="contact.html">Contact Us</a>
+    <a href="mybookings.html" id="myBookingsLink" style="display:none;">My Bookings</a>
+    <a id="adminLink" href="admin.html" style="display:none;">Admin</a>
+
+    <span id="userEmailDisplay" style="margin-left:20px; font-weight:bold; color:white;"></span>
+    <a id="logoutBtn" style="display:none; cursor:pointer; color:#ffcccc;">Logout</a>
+  </nav>
+</header>
+
+  
+  <section class="search-section">
+    <h2>Find Your Perfect Trip 🌍</h2>
+    <div class="search-bar">
+      <input type="text" id="cityInput" placeholder="Enter destination city (e.g. Goa, Paris, Bali)">
+      <button onclick="searchPackages()">Search</button>
+    </div>
+  </section>
+
+  
+  <section id="packages-container"></section>
+
+ 
+  <div id="detailsModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <img id="detailsImg" src="" alt="">
+      <h2 id="detailsName"></h2>
+      <p id="detailsDesc"></p>
+      <p><strong>Duration:</strong> <span id="detailsDuration"></span></p>
+      <p><strong>Activities:</strong> <span id="detailsActivities"></span></p>
+      <p><strong>Stay:</strong> <span id="detailsStay"></span></p>
+      <p><strong>Inclusions:</strong> <span id="detailsInclusions"></span></p>
+      <p><strong>Available Dates:</strong> <span id="detailsDates"></span></p>
+      <p><strong>Price:</strong> ₹<span id="detailsPrice"></span></p>
+
+      <h3>Book Your Trip</h3>
+      <form id="bookingForm">
+        <input type="text" id="bookName" placeholder="Full Name" required>
+        
+        <input type="number" id="bookPeople" placeholder="No. of Travelers" min="1" required>
+        <button type="button" id="bookBtn" disabled onclick="confirmBooking()">Book Package</button>
+      </form>
+      <p id="bookMsg"></p>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 ExploreEase. All rights reserved.</p>
+  </footer>
+
+  <script src="js/script.js"></script>
+<script>
+  const token = localStorage.getItem("token");
+  const email = localStorage.getItem("userEmail");
+  const isAdmin = localStorage.getItem("isAdmin");
+
+  if (token) {
+    document.getElementById("loginLink").style.display = "none"; 
+    document.getElementById("myBookingsLink").style.display = "inline-block";
+    document.getElementById("logoutBtn").style.display = "inline-block";
+    document.getElementById("userEmailDisplay").innerText = "👤 " + email;
+  }
+  
+  if (isAdmin === "true") {
+    document.getElementById("adminLink").style.display = "inline-block";
+  }
+
+  document.getElementById("logoutBtn").onclick = function() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("isAdmin");
+    window.location.href = "login.html";
+  };
+  
+
+</script>
+</script>
+
+</body>
+</html>

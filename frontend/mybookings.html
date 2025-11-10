@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>My Bookings | ExploreEase</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .table { width: 90%; margin: 40px auto; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+    .table th, .table td { padding: 12px 14px; border-bottom: 1px solid #eee; }
+    .table th { background: #f7fbff; color: #0077b6; text-align: left; }
+  </style>
+</head>
+<body>
+<header>
+  <h2>ExploreEase</h2>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="packages.html">Packages</a>
+    <a href="mybookings.html">My Bookings</a>
+    <a href="login.html" onclick="logout(event)">Logout</a>
+  </nav>
+</header>
+
+<h2 style="text-align:center;margin-top:30px;">My Bookings</h2>
+<table class="table" id="tbl">
+  <thead>
+    <tr><th>Package</th><th>City</th><th>Travelers</th><th>Price</th><th>Date</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<script>
+  const token = localStorage.getItem("token");
+  if (!token) { window.location.href = "login.html"; }
+
+  fetch("http://localhost:5000/api/my-bookings", {
+    headers: { "Authorization": `Bearer ${token}` }
+  })
+  .then(r => r.json())
+  .then(list => {
+    const tb = document.getElementById("rows");
+    if (!Array.isArray(list) || list.length === 0) {
+      tb.innerHTML = "<tr><td colspan='5' style='text-align:center;color:#666'>No bookings yet.</td></tr>";
+      return;
+    }
+    tb.innerHTML = list.map(b => `
+      <tr>
+        <td>${b.package}</td>
+        <td>${b.city}</td>
+        <td>${b.travelers}</td>
+        <td>₹${Number(b.price).toLocaleString()}</td>
+        <td>${new Date(b.createdAt).toLocaleString()}</td>
+      </tr>
+    `).join("");
+  });
+
+  function logout(e){ e.preventDefault(); localStorage.removeItem("token"); localStorage.removeItem("user"); window.location.href="login.html"; }
+</script>
+</body>
+</html>

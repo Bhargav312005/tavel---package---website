@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Gateway | ExploreEase</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: linear-gradient(to right, #0077b6, #00b4d8);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .payment-container {
+      background: white;
+      width: 400px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      padding: 35px;
+      text-align: center;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .payment-container h2 {
+      color: #0077b6;
+      margin-bottom: 15px;
+    }
+
+    .payment-details {
+      background: #f1f9ff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .payment-details p {
+      margin: 5px 0;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(to right, #0077b6, #00b4d8);
+      border: none;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #023e8a, #0077b6);
+    }
+
+    #paymentMsg {
+      margin-top: 12px;
+      font-size: 15px;
+      color: green;
+      font-weight: 500;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="payment-container">
+    <h2>Payment Gateway</h2>
+
+    <div class="payment-details" id="paymentDetails"></div>
+
+    <select id="paymentType">
+      <option value="">Select Payment Method</option>
+      <option value="card">💳 Credit/Debit Card</option>
+      <option value="upi">📱 UPI / Google Pay</option>
+      <option value="netbanking">🏦 Net Banking</option>
+    </select>
+
+    <input type="text" id="paymentInfo" placeholder="Enter Card/UPI ID" required>
+
+    <button onclick="completePayment()">Pay Now</button>
+    <p id="paymentMsg"></p>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "login.html";
+    }
+
+    const booking = JSON.parse(localStorage.getItem("currentBooking") || "{}");
+    const detailsDiv = document.getElementById("paymentDetails");
+
+    if (booking.package) {
+      detailsDiv.innerHTML = `
+        <p><strong>Package:</strong> ${booking.package}</p>
+        <p><strong>City:</strong> ${booking.city}</p>
+        <p><strong>Name:</strong> ${booking.name}</p>
+        <p><strong>Travelers:</strong> ${booking.travelers}</p>
+        <p><strong>Total Price:</strong> ₹${booking.price.toLocaleString()}</p>
+      `;
+    } else {
+      window.location.href = "index.html";
+    }
+
+    async function completePayment() {
+      const method = document.getElementById("paymentType").value;
+      const info = document.getElementById("paymentInfo").value.trim();
+      const msg = document.getElementById("paymentMsg");
+
+      if (!method || !info) {
+        msg.style.color = "red";
+        msg.textContent = "⚠️ Please select a payment method and enter details.";
+        return;
+      }
+
+      msg.style.color = "#0077b6";
+      msg.textContent = "💳 Processing payment...";
+
+      msg.style.color = "green";
+      msg.textContent = "✅ Payment Successful! Redirecting to Home...";
+      localStorage.removeItem("currentBooking");
+      setTimeout(() => window.location.href = "index.html", 1500);
+
+    }
+  </script>
+
+</body>
+</html>

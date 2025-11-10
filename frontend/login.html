@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | ExploreEase</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: linear-gradient(to right, #0077b6, #00b4d8);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .login-container {
+      background: white;
+      width: 350px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      padding: 40px 30px;
+      text-align: center;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+    .login-container h2 { color:#0077b6;margin-bottom:10px;font-size:24px;letter-spacing:0.5px;}
+    .login-container input {width:90%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #ccc;font-size:15px;}
+    .login-container button {width:95%;padding:12px;background:linear-gradient(to right,#0077b6,#00b4d8);border:none;color:white;font-size:16px;font-weight:600;border-radius:8px;cursor:pointer;margin-top:10px;}
+    .toggle-text{margin-top:15px;font-size:14px;}
+    #loginMessage{margin-top:12px;font-size:14px;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    .toggle-text a {
+  color: #0077b6;
+  font-weight: 600;
+  text-decoration: underline;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.toggle-text a:hover {
+  color: #023e8a;
+  letter-spacing: 0.5px;
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="login-container" id="formContainer">
+    <h2 id="formTitle">Login</h2>
+    <p id="formSubtitle">Access your ExploreEase account</p>
+
+    <!-- MISSING FIELD ADDED HERE -->
+    <input type="text" id="name" placeholder="Full Name" style="display:none;">
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="handleLogin()">Login</button>
+    <p id="loginMessage"></p>
+
+    <div class="toggle-text">
+    Don’t have an account? <a onclick="toggleForm()">Register here</a>
+    </div>
+
+  </div>
+
+<script>
+let isLogin = true;
+
+function toggleForm() {
+  const title = document.getElementById('formTitle');
+  const subtitle = document.getElementById('formSubtitle');
+  const button = document.querySelector('.login-container button');
+  const toggleText = document.querySelector('.toggle-text');
+  const msg = document.getElementById('loginMessage');
+  const nameField = document.getElementById("name");
+
+  msg.textContent = '';
+
+  if (isLogin) {
+    title.textContent = 'Register';
+    subtitle.textContent = 'Create a new ExploreEase account';
+    button.textContent = 'Register';
+    toggleText.innerHTML = 'Already have an account? <a onclick="toggleForm()">Login here</a>';
+    nameField.style.display = "block";
+    isLogin = false;
+  } else {
+    title.textContent = 'Login';
+    subtitle.textContent = 'Access your ExploreEase account';
+    button.textContent = 'Login';
+    toggleText.innerHTML = 'Don’t have an account? <a onclick="toggleForm()">Register here</a>';
+    nameField.style.display = "none";
+    isLogin = true;
+  }
+}
+
+async function handleLogin() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const msg = document.getElementById('loginMessage');
+
+  if (!email || !password || (!isLogin && !name)) {
+    msg.style.color = 'red';
+    msg.textContent = '⚠️ Please fill all fields.';
+    return;
+  }
+
+  const endpoint = isLogin ? "login" : "register";
+  let bodyData = { email, password };
+  if (!isLogin) bodyData.name = name;
+
+  try {
+    const response = await fetch(`http://localhost:5000/api/${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bodyData)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      msg.style.color = "red";
+      msg.textContent = data.message;
+      return;
+    }
+
+    msg.style.color = "green";
+    msg.textContent = data.message;
+
+    if (data.token) {
+      localStorage.setItem("isAdmin", data.user.isAdmin);
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userName", data.user.name);
+      localStorage.setItem("userEmail", data.user.email);
+      setTimeout(() => (window.location.href = "index.html"), 800);
+    } else {
+      setTimeout(() => toggleForm(), 800);
+    }
+
+  } catch {
+    msg.style.color = "red";
+    msg.textContent = "❌ Unable to connect to backend server.";
+  }
+}
+</script>
+
+</body>
+</html>
